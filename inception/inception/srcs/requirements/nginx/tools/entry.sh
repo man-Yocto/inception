@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+
+: "${DOMAIN_NAME:?DOMAIN_NAME is not set}"
+
+SSL_DIR=/etc/nginx/ssl
+
+# self-signed certificate, created on the first start of the container
+if [ ! -f "$SSL_DIR/inception.crt" ]; then
+    openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
+        -keyout "$SSL_DIR/inception.key" -out "$SSL_DIR/inception.crt" \
+        -subj "/C=JO/O=42/CN=$DOMAIN_NAME" \
+        -addext "subjectAltName=DNS:$DOMAIN_NAME"
+fi
+
+sed -i "s/__DOMAIN_NAME__/$DOMAIN_NAME/g" /etc/nginx/nginx.conf
+
+# nginx in the foreground as PID 1
+exec nginx -g "daemon off;"
