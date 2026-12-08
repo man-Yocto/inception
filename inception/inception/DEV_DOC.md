@@ -2,7 +2,7 @@
 
 ## Set up the environment from scratch
 
-The VM must have Docker Engine and the Docker Compose plugin, `make`, `openssl`, and `sudo`. Verify that the Compose command is available with `docker compose version`. If needed, add the current user to the Docker group:
+The VM must have Docker Engine, the Docker Compose plugin, `make`, `openssl`, and `sudo`. On Debian 13, the distribution packages are `docker.io`, `docker-compose`, and `make`. Verify that the Compose command is available with `docker compose version`. If needed, add the current user to the Docker group:
 
 ```sh
 sudo usermod -aG docker "$USER"
@@ -17,7 +17,7 @@ Configuration files:
 - `srcs/docker-compose.yml`: services, volumes, network and secrets.
 - `srcs/requirements/<service>/`: `Dockerfile`, `conf/` (configuration copied into the image) and `tools/` (entrypoint script).
 
-Make the domain resolve to the VM once: `make hosts`.
+Run `make hosts` once to map the domain to the VM loopback address. Verify it with `getent -s files hosts aalkhaso.42.fr`.
 
 ## Build and launch
 
@@ -46,8 +46,8 @@ make logs                                 # follow all logs
 docker logs nginx                         # logs of one container
 docker exec -it wordpress sh              # shell inside a container
 docker exec nginx nginx -t                # check the nginx configuration
-docker exec -it mariadb mariadb -uroot -p"$(cat secrets/db_root_password.txt)"
-docker exec wordpress wp --allow-root --path=/var/www/html user list
+docker exec -it mariadb mariadb -uroot -p   # enter the root password at the prompt
+docker exec wordpress wp --allow-root --path=/var/www/html user list --fields=user_login,roles
 docker volume ls                          # mariadb_data, wordpress_data
 docker volume inspect wordpress_data      # shows the host folder (device)
 docker network inspect inception          # containers attached to the network
@@ -66,11 +66,26 @@ Both are Docker named volumes (`mariadb_data`, `wordpress_data`) using the `loca
 Start-up logic that depends on this persistence:
 
 - MariaDB creates the database and its users only if `/var/lib/mysql/.init_done` does not exist yet.
-- The WordPress container downloads, configures and installs WordPress only when the files, `wp-config.php` and the installation are missing, so a restart never overwrites a site.
-- The database passwords are stored inside the database on the first start. If you change `secrets/db_*.txt` afterwards, run `make fclean && make`.
+- The WordPress container downloads, configures and installs WordPress only when the files, `wp-config.php` and the installation are missing, so a restart preserves the site. If the configured WordPress author is missing, the startup script creates it.
+- For an existing site, rotate database credentials in MariaDB and update the matching secret files. If the WordPress database user password changes, also update the persistent WordPress configuration. Back up both data directories before rotating credentials.
 
 ## Troubleshooting
 
 - Browser cannot find `aalkhaso.42.fr`: run `make hosts`.
 - `502 Bad Gateway` right after the first start: WordPress is still installing, wait a bit and check `docker logs wordpress`.
-- Something is stuck in a strange state: `make fclean && make`.
+- For a startup failure, run `docker compose -f srcs/docker-compose.yml --env-file srcs/.env logs --tail=50` and check the failing service. After correcting the cause, run `make`.
+
+## Check persistence
+
+Record the WordPress site title and a checksum of a core file before each cycle.
+After the site responds again, run the same checks and compare the results.
+
+```sh
+docker exec wordpress wp --allow-root option get blogname
+docker exec wordpress sha256sum /var/www/html/wp-includes/version.php
+```
+
+Use `make stop && make start` to test a stop and start. Use
+`make down && make` to recreate the containers while retaining the named
+volumes. For a stronger persistence check, use a disposable draft and record
+its ID, then verify that the same draft is still present after each cycle.

@@ -24,7 +24,7 @@ Run these commands from the root of the repository.
 
 1. Map the domain to the VM: `make hosts`
 2. Open the website at `https://aalkhaso.42.fr`
-3. Open the administration panel at `https://aalkhaso.42.fr/wp-admin`
+3. Open the administration panel at `https://aalkhaso.42.fr/wp-login.php`
 
 Your browser will warn you about the certificate: it is self-signed. Accept the warning to continue.
 
@@ -40,7 +40,7 @@ Your browser will warn you about the certificate: it is self-signed. Accept the 
 | `secrets/db_password.txt` | Database user used by WordPress |
 | `secrets/db_root_password.txt` | Database root user |
 
-Show one with `cat secrets/wp_admin_password.txt`. WordPress passwords can be changed later from the administration panel (Users → Profile). Changing the database passwords requires a fresh start: edit the files, then run `make fclean && make` (this erases the site data).
+Read the required password privately from its file. WordPress passwords can be changed in the administration panel under Users → Profile. For database password rotation on an existing site, follow [DEV_DOC.md](DEV_DOC.md).
 
 ## Check that everything runs correctly
 

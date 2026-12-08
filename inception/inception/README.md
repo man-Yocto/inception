@@ -23,7 +23,7 @@ make hosts     # once: maps aalkhaso.42.fr to 127.0.0.1 in /etc/hosts
 make           # creates the secrets (first run), builds the images, starts everything
 ```
 
-Then open `https://aalkhaso.42.fr` and accept the browser warning (the certificate is self-signed). The first start takes about a minute because WordPress is downloaded and installed.
+Then open `https://aalkhaso.42.fr` and accept the browser warning (the certificate is self-signed). The first start downloads and installs WordPress, so startup time depends on network speed.
 
 Other targets: `make stop`, `make start`, `make down`, `make ps`, `make logs`, `make clean`, `make fclean`, `make re`.
 More details: [USER_DOC.md](USER_DOC.md) and [DEV_DOC.md](DEV_DOC.md).
@@ -81,4 +81,6 @@ A named volume is created and managed by Docker (`docker volume ls / inspect / r
 
 ### Use of AI
 
-AI tools were used as a drafting aid for some Docker configuration, shell scripts, and documentation. The generated suggestions were reviewed and adapted as needed, and I verified the project through Docker Compose builds and container, network, volume, website, and restart checks before submission.
+AI assisted with drafting Docker configuration, shell scripts and documentation, and with reviewing MariaDB initialization, WordPress account setup and the Docker Compose configuration.
+
+Codex reviewed the archived project, updated the setup, credential-handling, and persistence instructions, and changed MariaDB initialization to run synchronously in bootstrap mode. Codex also ran the stack and checked HTTPS, account roles, database access, and volume persistence.

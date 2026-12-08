@@ -2,7 +2,6 @@
 set -e
 
 DATADIR=/var/lib/mysql
-SOCKET=/run/mysqld/mysqld.sock
 DONE_FLAG="$DATADIR/.init_done"
 
 ROOT_PASS=$(cat /run/secrets/db_root_password)
@@ -20,33 +19,16 @@ fi
 
 # first start of this volume -> create the wordpress database and its user
 if [ ! -f "$DONE_FLAG" ]; then
-    # temporary server: unix socket only, nobody can reach it from the network
-    mariadbd --user=mysql --skip-networking --socket="$SOCKET" &
-    tmp_pid=$!
-
-    tries=0
-    until mariadb-admin --socket="$SOCKET" ping > /dev/null 2>&1; do
-        tries=$((tries + 1))
-        if [ "$tries" -ge 30 ]; then
-            echo "mariadb: temporary server did not start" >&2
-            exit 1
-        fi
-        sleep 1
-    done
-
-    mariadb --socket="$SOCKET" <<SQL
-DROP DATABASE IF EXISTS test;
+    # Bootstrap reads SQL from stdin synchronously without opening a listener.
+    mariadbd --user=mysql --bootstrap --skip-networking <<SQL
+FLUSH PRIVILEGES;
 DROP USER IF EXISTS ''@'localhost';
 CREATE DATABASE IF NOT EXISTS \`${MYSQL_DATABASE}\`;
 CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'%' IDENTIFIED BY '${USER_PASS}';
 GRANT ALL PRIVILEGES ON \`${MYSQL_DATABASE}\`.* TO '${MYSQL_USER}'@'%';
 ALTER USER 'root'@'localhost' IDENTIFIED BY '${ROOT_PASS}';
-FLUSH PRIVILEGES;
 SQL
     touch "$DONE_FLAG"
-
-    mariadb-admin --socket="$SOCKET" -uroot -p"$ROOT_PASS" shutdown
-    wait "$tmp_pid"
 fi
 
 # the real server becomes PID 1 (exec replaces this shell)
