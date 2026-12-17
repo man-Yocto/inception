@@ -88,4 +88,4 @@ A named volume is a Docker object, managed with `docker volume ls`, `inspect` an
 
 ### AI usage
 
-I used AI to study Docker networking, TLS and persistent storage, review and troubleshoot the Compose configuration and service startup scripts, and refine the documentation.
+I used AI to study Docker networking, TLS and persistent storage, and to understand how NGINX passes the public HTTPS port to WordPress while troubleshooting redirects.
