@@ -9,7 +9,7 @@ A small web infrastructure built with Docker Compose inside a virtual machine. E
 | Service | Role |
 |---|---|
 | `nginx` | The only entry point: HTTPS on port 443, TLS 1.2 / 1.3 only |
-| `wordpress` | WordPress run by php-fpm, without a web server |
+| `wordpress` | WordPress running on PHP-FPM, without a web server |
 | `mariadb` | The WordPress database |
 
 Two named volumes keep the database and the website files under `/home/aalkhaso/data`. One bridge network connects the containers. Passwords are Docker secrets; other settings are in `srcs/.env`.
@@ -19,7 +19,7 @@ Two named volumes keep the database and the website files under `/home/aalkhaso/
 You need a Linux VM with Docker Engine, the Compose plugin, `make`, `openssl` and `sudo`, and a user allowed to run Docker.
 
 ```sh
-make hosts   # once: map aalkhaso.42.fr to 127.0.0.1
+make hosts   # create srcs/.env if missing and map aalkhaso.42.fr to 127.0.0.1
 make         # create missing secrets, build the images, start the stack
 ```
 
@@ -45,7 +45,7 @@ See [USER_DOC.md](USER_DOC.md) to use the stack and [DEV_DOC.md](DEV_DOC.md) to 
 Makefile                  builds and starts everything through Docker Compose
 secrets/                  one password per file (created by make, ignored by git)
 srcs/
-├── .env                  non-secret settings: domain, ports, usernames, data path
+├── .env.example          defaults copied to .env on the first make invocation
 ├── docker-compose.yml    services, volumes, network, secrets
 └── requirements/
     ├── mariadb/          Dockerfile, conf/50-server.cnf, tools/init.sh
@@ -74,7 +74,7 @@ On a user-defined bridge network each container has its own network stack and re
 
 ### Docker Volumes vs Bind Mounts
 
-A named volume is a Docker object, managed with `docker volume ls`, `inspect` and `rm`. A bind mount attaches a host path directly to a container, outside Docker's volume management. The services here mount named volumes. Their `local` driver options (`type: none`, `o: bind`, `device: ...`) only choose where the data is stored: `/home/aalkhaso/data`.
+A named volume is a Docker object, managed with `docker volume ls`, `inspect` and `rm`. A bind mount attaches a host path directly to a container, outside Docker's volume management. The services here mount named volumes. The local driver uses `o: bind` to back each volume with a directory under `/home/aalkhaso/data`. The service mounts have type `volume`. Inspect the host paths with `docker volume inspect mariadb_data wordpress_data`.
 
 ## Resources
 
@@ -88,8 +88,4 @@ A named volume is a Docker object, managed with `docker volume ls`, `inspect` an
 
 ### AI usage
 
-AI assistants, including Claude, were used for:
-
-- explaining Docker, Compose and infrastructure concepts;
-- reviewing the Dockerfiles, the Compose file, the service configuration and the entrypoint scripts, and applying fixes to them (port settings, local image builds, pinned WP-CLI, NGINX PHP handling);
-- testing the entrypoint scripts and editing `README.md`, `USER_DOC.md` and `DEV_DOC.md`.
+I used AI to study Docker networking, TLS and persistent storage, review and troubleshoot the Compose configuration and service startup scripts, and refine the documentation.

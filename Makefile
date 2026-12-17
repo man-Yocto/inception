@@ -1,4 +1,9 @@
+.DEFAULT_GOAL := all
 include srcs/.env
+
+# GNU Make creates the missing include and reads it before running any target.
+srcs/.env:
+	@cp srcs/.env.example $@
 
 COMPOSE = docker compose -f srcs/docker-compose.yml --env-file srcs/.env
 SECRETS = db_root_password db_password wp_admin_password wp_user_password
@@ -6,7 +11,7 @@ SECRETS = db_root_password db_password wp_admin_password wp_user_password
 all: up
 
 up: secrets
-	@mkdir -p $(DATA_DIR)/mariadb $(DATA_DIR)/wordpress
+	@mkdir -p "$(DATA_DIR)/mariadb" "$(DATA_DIR)/wordpress"
 	@$(COMPOSE) up -d --build
 
 down:
@@ -24,13 +29,17 @@ ps:
 logs:
 	@$(COMPOSE) logs -f
 
-# creates a random password file for every secret that does not exist yet
 secrets:
-	@mkdir -p secrets
-	@for s in $(SECRETS); do \
-	    [ -f secrets/$$s.txt ] || openssl rand -hex 16 > secrets/$$s.txt; \
+	@set -eu; umask 077; mkdir -p secrets; \
+	for s in $(SECRETS); do \
+	    file="secrets/$$s.txt"; \
+	    if [ ! -e "$$file" ]; then \
+	        value=$$(openssl rand -hex 16); \
+	        printf '%s\n' "$$value" > "$$file"; \
+	    fi; \
+	    test -s "$$file" || { echo "Empty secret: $$file" >&2; exit 1; }; \
+	    chmod 600 "$$file"; \
 	done
-	@chmod 600 secrets/*.txt
 
 # one-time helper: point the domain to this machine
 hosts:
@@ -43,9 +52,11 @@ clean:
 
 # everything, including the volumes and the data on the host
 fclean:
+	@test "$(DATA_DIR)" = "/home/aalkhaso/data" || { echo "Refusing to delete a non-default data directory" >&2; exit 1; }
 	@$(COMPOSE) down --volumes --rmi all
-	@sudo rm -rf $(DATA_DIR)/mariadb $(DATA_DIR)/wordpress
+	@sudo rm -rf -- "$(DATA_DIR)/mariadb" "$(DATA_DIR)/wordpress"
 
-re: fclean all
+re: fclean
+	@$(MAKE) all
 
 .PHONY: all up down start stop ps logs secrets hosts clean fclean re

@@ -10,7 +10,7 @@
 
 ## Start and stop
 
-Run from the root of the repository.
+Inside the VM, run `make hosts` once from the repository root, then run `make`. This creates the local settings and passwords if missing.
 
 | Command | Effect |
 |---|---|
@@ -22,7 +22,7 @@ Run from the root of the repository.
 
 ## Access
 
-1. Run `make hosts` once.
+1. Open a browser inside the VM.
 2. Website: `https://aalkhaso.42.fr`
 3. Administration panel: `https://aalkhaso.42.fr/wp-admin`
 

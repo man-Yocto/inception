@@ -56,6 +56,7 @@ if ! wp user get "$WP_USER" --field=ID --allow-root > /dev/null 2>&1; then
 fi
 
 chown -R www-data:www-data "$WP_PATH"
+chmod 600 wp-config.php
 
 # php-fpm in the foreground as PID 1
 exec php-fpm8.2 -F
