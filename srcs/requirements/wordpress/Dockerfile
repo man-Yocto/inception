@@ -7,9 +7,9 @@ RUN apt-get update \
         mariadb-client curl ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 
-# wp-cli: used once, on the first start, to download/configure/install WordPress
+# wp-cli (pinned release): downloads, configures and installs WordPress
 RUN curl -fsSL -o /usr/local/bin/wp \
-        https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
+        https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar \
  && chmod +x /usr/local/bin/wp
 
 COPY conf/www.conf /etc/php/8.2/fpm/pool.d/www.conf

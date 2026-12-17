@@ -1,51 +1,53 @@
 # User Documentation
 
-## What the stack provides
+## Services
 
 | Service | Role |
 |---|---|
-| `nginx` | Web server. Receives all traffic on HTTPS (port 443) and is the only service reachable from outside. |
-| `wordpress` | The WordPress website and its administration panel (runs with php-fpm). |
-| `mariadb` | The database where WordPress stores its content and users. |
+| `nginx` | Web server. The only service reachable from outside (HTTPS, port 443). |
+| `wordpress` | The website and its administration panel. |
+| `mariadb` | The database that stores content and users. |
 
 ## Start and stop
 
-Run these commands from the root of the repository.
+Run from the root of the repository.
 
 | Command | Effect |
 |---|---|
-| `make` | Builds the images if needed and starts everything. The first start takes about a minute. |
-| `make stop` | Stops the containers (they are kept). |
-| `make start` | Starts stopped containers again. |
-| `make down` | Removes the containers and the network. The data is kept. |
-| `make fclean` | Removes the containers, images, volumes, and host data. **This deletes the website and database.** |
+| `make` | Build if needed and start everything |
+| `make stop` | Stop the containers |
+| `make start` | Start them again |
+| `make down` | Remove the containers and the network; data is kept |
+| `make fclean` | Remove everything, **including the website and the database** |
 
-## Access the website and the administration panel
+## Access
 
-1. Map the domain to the VM: `make hosts`
-2. Open the website at `https://aalkhaso.42.fr`
-3. Open the administration panel at `https://aalkhaso.42.fr/wp-login.php`
+1. Run `make hosts` once.
+2. Website: `https://aalkhaso.42.fr`
+3. Administration panel: `https://aalkhaso.42.fr/wp-admin`
 
-Your browser will warn you about the certificate: it is self-signed. Accept the warning to continue.
+The certificate is self-signed, so accept the browser warning.
 
 ## Credentials
 
-- Usernames and the site settings are in `srcs/.env` (`WP_ADMIN_USER` is the administrator, `WP_USER` is the second, regular user).
-- Passwords are in the `secrets/` folder, one file each. They are created with random values the first time you run `make` and are never committed to git.
+Usernames are in `srcs/.env`: `WP_ADMIN_USER` is the administrator and `WP_USER` is a regular author. Passwords are in `secrets/`, generated on the first `make` and never committed.
 
 | File | Password of |
 |---|---|
 | `secrets/wp_admin_password.txt` | WordPress administrator |
-| `secrets/wp_user_password.txt` | WordPress second user |
-| `secrets/db_password.txt` | Database user used by WordPress |
+| `secrets/wp_user_password.txt` | WordPress author |
+| `secrets/db_password.txt` | WordPress database user |
 | `secrets/db_root_password.txt` | Database root user |
 
-Read the required password privately from its file. WordPress passwords can be changed in the administration panel under Users → Profile. For database password rotation on an existing site, follow [DEV_DOC.md](DEV_DOC.md).
+These files set the passwords on the first installation only. Change WordPress passwords later under Users → Profile.
 
-## Check that everything runs correctly
+The author's first comment is held for moderation until the administrator approves it (Comments menu).
 
-- `make ps` should list `mariadb`, `wordpress` and `nginx`, all with status "Up".
-- `curl -kI https://aalkhaso.42.fr` should answer with `HTTP/1.1 200 OK`.
-- The website opens in the browser and you can log in at `/wp-admin`.
-- `make logs` shows the logs of the three containers (stop with Ctrl+C).
-- `docker volume ls` lists `mariadb_data` and `wordpress_data`.
+## Check that it works
+
+```sh
+make ps                            # three containers, all "Up"
+curl -kI https://aalkhaso.42.fr    # HTTP 200
+make logs                          # logs (Ctrl+C to leave)
+docker volume ls                   # mariadb_data and wordpress_data
+```

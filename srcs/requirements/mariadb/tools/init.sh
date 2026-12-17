@@ -32,4 +32,4 @@ SQL
 fi
 
 # the real server becomes PID 1 (exec replaces this shell)
-exec mariadbd --user=mysql
+exec mariadbd --user=mysql --port="$DB_PORT"
